@@ -1,0 +1,183 @@
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Roboto, sans-serif;
+      background: #0d1117;
+      color: #c9d1d9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      gap: 24px;
+    }
+
+    .card {
+      background: #161b22;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 420px;
+      padding: 32px;
+      box-shadow: 0 6px 40px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+    .flag { 
+      font-size: 3.5rem; 
+      margin-bottom: 16px; 
+    }
+    .country { 
+      font-size: 2rem; 
+      font-weight: bold; 
+      margin-bottom: 6px; 
+    }
+    .tz { 
+      font-size: 0.95rem; 
+      color: #8ab4f8; 
+      margin-bottom: 24px; 
+    }
+    .time {
+      font-size: 3rem;
+      font-weight: 300;
+      letter-spacing: 2px;
+      color: #00ffcc;
+      margin: 20px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+    .time .ampm {
+      font-size: 1.4rem;
+      color: #8ab4f8;
+      font-weight: bold;
+    }
+
+    .add-btn {
+      background: #00d4ff;
+      color: #000;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1rem;
+      transition: 0.2s;
+    }
+    .add-btn:hover { 
+      background: #00b0d4; 
+  }
+    .add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 32px;
+    }
+    .controls button {
+      background: #00d4ff;
+      color: #000;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+    .controls button:hover { 
+      background: #00b0d4; 
+    }
+    .country-select {
+      background: #21262d;
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      min-width: 140px;
+    }
+
+    .clocks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+      width: 100%;
+      max-width: 800px;
+    }
+    .mini-clock {
+      background: #21262d;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      transition: 0.2s;
+    }
+    .mini-clock.off {
+      opacity: 0.4;
+      filter: grayscale(1);
+    }
+    .mini-flag { 
+      font-size: 1.8rem; 
+      margin-bottom: 8px; 
+    }
+    .mini-country { 
+      font-size: 0.95rem; 
+      font-weight: bold; 
+      margin-bottom: 4px; 
+    }
+    .mini-time {
+      font-size: 1.4rem;
+      color: #00ffcc;
+      font-weight: 300;
+      margin: 8px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-time .ampm {
+      font-size: 0.9rem;
+      color: #8ab4f8;
+      font-weight: bold;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+    }
+    .toggle-btn, .delete-btn {
+      flex: 1;
+      padding: 6px 8px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .toggle-btn { 
+      background: #30363d; 
+      color: #c9d1d9; 
+    }
+    .toggle-btn.on { 
+      background: #00d4ff; 
+      color: #000; 
+    }
+    .delete-btn { 
+      background: #f85149; 
+      color: #fff; 
+    }
+    .delete-btn:hover { 
+      background: #da3633; 
+    }
+   .arrow-back {
+      position: absolute;
+      top: 20px;
+      left: 32px;
+      font-size: 2rem;
+      color: #c9d1d9;
+      cursor: pointer;
+    }
+    .arrow-back a {
+      text-decoration: none;
+      color: inherit;
+    }

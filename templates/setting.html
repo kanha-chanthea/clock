@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer</title>
+    <link rel="stylesheet" href="../static/style/alarm.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="image">
+            <img src="{{ url_for('static', filename='image/logo.png') }}" alt="image of logo">
+        </div>
+
+        <div class="menu">
+            <!-- ==== CLOCK with dropdown ==== -->
+            <b>
+                <a href="{{ url_for('index') }}">Clock</a>
+                <div class="dropdown">
+                    <a href="{{ url_for('world_clock_page') }}">World clock</a>
+                    <a href="{{ url_for('calendar_page') }}">Calendar</a>
+                </div>
+            </b>
+
+            <b><a href="{{ url_for('alarm_page') }}">Alarm</a></b>
+            <b><a href="{{ url_for('timer_page') }}">Stopwatch</a></b>
+            <b><a href="{{ url_for('setting_page') }}">Timer</a></b>
+        </div>
+    </nav>
+
+    <div style="width:100%;margin:14px auto;padding:12px;">
+        <div style="text-align:center;margin-bottom:6px;font-size:14px;"><h1>Timer</h1></div>
+
+        <!-- Add Form -->
+        <div id="addForm" class="add-form" style="margin-bottom:12px;padding:10px;background:#0f0f0f;border-radius:10px;border:1px solid #222;width:50%;justify-self: center;">
+            <div style="display:flex;gap:8px;margin-bottom:8px;">
+                <input id="addMin" type="number" min="0" value="0" placeholder="min" style="width:100px;padding:12px;border-radius:8px;background:#111;border:1px solid #222;color:#fff;">
+                <input id="addSec" type="number" min="0" max="59" value="0" placeholder="sec" style="width:100px;padding:12px;border-radius:8px;background:#111;border:1px solid #222;color:#fff;">
+            </div>
+            <div style="display:block;">
+                <input id="addName" placeholder="Activity name" style="width:80%;padding:12px;border-radius:8px;background:#111;border:1px solid #222;color:#fff;display:block;">
+                <input id="addDesc" placeholder="Short description" style="width:80%;padding:12px;margin-top:12px;border-radius:8px;background:#111;border:1px solid #222;color:#fff;display:block;">
+                <label style="display:flex;align-items:center;gap:6px;color:#ddd;margin-top:8px;">
+                    <input id="addEnabled" type="checkbox"  checked> Enabled
+                </label>
+                <button id="addBtn" class="btn btn-primary" style="margin-top:12px;width:20%;display:block;">Add</button>
+            </div>
+        </div>
+
+        <!-- Timer List -->
+        <section class="activities" id="activitiesList"></section>
+    </div>
+
+    <script>
+        const addName     = document.getElementById('addName');
+        const addDesc     = document.getElementById('addDesc');
+        const addMin      = document.getElementById('addMin');
+        const addSec      = document.getElementById('addSec');
+        const addEnabled  = document.getElementById('addEnabled');
+        const addBtn      = document.getElementById('addBtn');
+        const activitiesEl = document.getElementById('activitiesList');
+
+        const ACT_KEY = 'timer_activities_v4';
+        let activities = [];
+        const alarm = new Audio("{{ url_for('static', filename='alarm.mp3') }}");
+
+        function stopAlarm() {
+            try { alarm.pause(); alarm.currentTime = 0; } catch(e) {}
+        }
+
+        function load() {
+            try { activities = JSON.parse(localStorage.getItem(ACT_KEY) || '[]'); }
+            catch(e) { activities = []; }
+            renderList();
+        }
+        function save() { localStorage.setItem(ACT_KEY, JSON.stringify(activities)); }
+
+        function formatHMS(s) {
+            s = Math.max(0, Math.floor(s));
+            const hh = Math.floor(s/3600);
+            const mm = Math.floor((s%3600)/60);
+            const ss = s%60;
+            return hh > 0 
+                ? `${hh.toString().padStart(2,'0')}:${mm.toString().padStart(2,'0')}:${ss.toString().padStart(2,'0')}`
+                : `${mm.toString().padStart(2,'0')}:${ss.toString().padStart(2,'0')}`;
+        }
+
+        function renderList() {
+            activitiesEl.innerHTML = '';
+            if (!activities.length) {
+                activitiesEl.innerHTML = '<div style="color:#777;text-align:center;padding:12px">No timers yet</div>';
+                return;
+            }
+
+            activities.forEach(a => {
+                const card = document.createElement('div');
+                card.className = 'act-card';
+                card.dataset.id = a.id;
+
+                const left = document.createElement('div');
+                left.className = 'act-left';
+
+                const name = document.createElement('div');
+                name.className = 'act-name';
+                name.textContent = a.name || 'Timer';
+
+                const sub = document.createElement('div');
+                sub.className = 'act-sub';
+                sub.textContent = (a.description ? a.description + ' • ' : '') + formatHMS(a.duration);
+
+                const display = document.createElement('div');
+                display.className = 'timer-display';
+                display.textContent = formatHMS(a.duration);
+                display.id = `display-${a.id}`;
+
+                const progressContainer = document.createElement('div');
+                progressContainer.className = 'progress-container';
+                const progressFill = document.createElement('div');
+                progressFill.className = 'progress-fill';
+                progressFill.id = `progress-${a.id}`;
+                progressContainer.appendChild(progressFill);
+
+                left.appendChild(name);
+                left.appendChild(sub);
+                left.appendChild(display);
+                left.appendChild(progressContainer);
+
+                const right = document.createElement('div');
+                right.className = 'act-right';
+
+                const playBtn = document.createElement('button');
+                playBtn.className = 'btn btn-play';
+                playBtn.innerHTML = `
+                    <svg class="icon play-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    <svg class="icon pause-icon" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    <svg class="icon stop-icon" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M6 18h12V6H6z"/></svg>
+                `;
+
+                const editBtn = document.createElement('button');
+                editBtn.textContent = 'Edit';
+                editBtn.className = 'btn';
+                editBtn.onclick = ev => { ev.stopPropagation(); enterEditMode(a, card); };
+
+                const delBtn = document.createElement('button');
+                delBtn.textContent = 'Delete';
+                delBtn.className = 'btn';
+                delBtn.style.background = '#d32f2f'; /* Optional: red delete */
+                delBtn.onclick = ev => {
+                    ev.stopPropagation();
+                    // No confirm() — delete immediately
+                    stopTimer();
+                    activities = activities.filter(x => x.id !== a.id);
+                    save();
+                    renderList();
+                };
+
+                right.appendChild(playBtn);
+                right.appendChild(editBtn);
+                right.appendChild(delBtn);
+                card.appendChild(left);
+                card.appendChild(right);
+                activitiesEl.appendChild(card);
+
+                let interval = null;
+                let remaining = a.duration * 1000;
+                let finished = false;
+
+                function updateUI() {
+                    display.textContent = formatHMS(Math.ceil(remaining / 1000));
+                    const pct = a.duration ? Math.max(0, Math.min(100, Math.round((1 - remaining / (a.duration * 1000)) * 100))) : 0;
+                    progressFill.style.width = pct + '%';
+                }
+
+                function start() {
+                    if (interval || finished || !a.enabled) return;
+                    interval = setInterval(() => {
+                        remaining -= 250;
+                        if (remaining <= 0) finish();
+                        updateUI();
+                    }, 250);
+                    showPause();
+                }
+
+                function pause() {
+                    clearInterval(interval);
+                    interval = null;
+                    showPlay();
+                }
+
+                function stopTimer() {
+                    clearInterval(interval);
+                    interval = null;
+                    remaining = a.duration * 1000;
+                    finished = false;
+                    updateUI();
+                    showPlay();
+                    stopAlarm();
+                }
+
+                function finish() {
+                    clearInterval(interval);
+                    interval = null;
+                    remaining = 0;
+                    finished = true;
+                    updateUI();
+                    showStop();
+                    try { alarm.currentTime = 0; alarm.loop = true; alarm.play(); } catch(e) {}
+                }
+
+                function showPlay() {
+                    playBtn.querySelector('.play-icon').style.display = 'block';
+                    playBtn.querySelector('.pause-icon').style.display = 'none';
+                    playBtn.querySelector('.stop-icon').style.display = 'none';
+                    playBtn.className = 'btn btn-play';
+                }
+
+                function showPause() {
+                    playBtn.querySelector('.play-icon').style.display = 'none';
+                    playBtn.querySelector('.pause-icon').style.display = 'block';
+                    playBtn.querySelector('.stop-icon').style.display = 'none';
+                    playBtn.className = 'btn btn-play paused';
+                }
+
+                function showStop() {
+                    playBtn.querySelector('.play-icon').style.display = 'none';
+                    playBtn.querySelector('.pause-icon').style.display = 'none';
+                    playBtn.querySelector('.stop-icon').style.display = 'block';
+                    playBtn.className = 'btn btn-play stop';
+                }
+
+                playBtn.onclick = ev => {
+                    ev.stopPropagation();
+                    if (finished) stopTimer();
+                    else if (interval) pause();
+                    else start();
+                };
+
+                updateUI();
+                showPlay();
+            });
+        }
+
+        function enterEditMode(a, card) {
+            card.innerHTML = '';
+            const left = document.createElement('div'); left.style.flex = '1'; 
+            const nameInput = document.createElement('input'); nameInput.value = a.name; nameInput.style.width='80%'; nameInput.style.padding='8px'; nameInput.style.borderRadius='8px'; nameInput.style.background='#111'; nameInput.style.border='1px solid #222'; nameInput.style.color='#fff';
+            const descInput = document.createElement('input'); descInput.value = a.description||''; descInput.style.width='80%'; descInput.style.padding='8px'; descInput.style.marginTop='6px'; descInput.style.borderRadius='8px'; descInput.style.background='#111'; descInput.style.border='1px solid #222'; descInput.style.color='#fff';
+            const durRow = document.createElement('div'); durRow.style.display='flex'; durRow.style.gap='6px'; durRow.style.marginTop='6px';
+            const minInput = document.createElement('input'); minInput.type='number'; minInput.min=0; minInput.value = Math.floor(a.duration/60); minInput.style.width='80px'; minInput.style.padding='6px'; minInput.style.borderRadius='8px'; minInput.style.background='#111'; minInput.style.border='1px solid #222'; minInput.style.color='#fff';
+            const secInput = document.createElement('input'); secInput.type='number'; secInput.min=0; secInput.max=59; secInput.value = a.duration%60; secInput.style.width='80px'; secInput.style.padding='6px'; secInput.style.borderRadius='8px'; secInput.style.background='#111'; secInput.style.border='1px solid #222'; secInput.style.color='#fff';
+            durRow.appendChild(minInput); durRow.appendChild(secInput);
+            left.appendChild(nameInput); left.appendChild(descInput); left.appendChild(durRow);
+
+            const right = document.createElement('div'); right.style.display='flex'; right.style.flexDirection='column'; right.style.gap='6px';
+            const saveBtn = document.createElement('button'); saveBtn.textContent='Save'; saveBtn.className='btn btn-primary';
+            const cancelBtn = document.createElement('button'); cancelBtn.textContent='Cancel'; cancelBtn.className='btn btn-ghost';
+            const enabledLabel = document.createElement('label'); enabledLabel.style.display='flex'; enabledLabel.style.alignItems='center'; enabledLabel.style.gap='6px'; enabledLabel.style.color='#ddd';
+            const enabledCheckbox = document.createElement('input'); enabledCheckbox.type='checkbox'; enabledCheckbox.checked = !!a.enabled;
+            enabledLabel.appendChild(enabledCheckbox); enabledLabel.appendChild(document.createTextNode('Enabled'));
+
+            saveBtn.onclick = ev => { ev.stopPropagation();
+                const name = nameInput.value.trim() || 'Timer';
+                const desc = descInput.value.trim();
+                const mins = Math.max(0, parseInt(minInput.value||0,10));
+                const secs = Math.max(0, parseInt(secInput.value||0,10));
+                const dur = mins*60 + secs;
+                if (!dur) return alert('Please set duration');
+                a.name = name; a.description = desc; a.duration = dur; a.enabled = !!enabledCheckbox.checked;
+                save(); renderList();
+            };
+            cancelBtn.onclick = ev => { ev.stopPropagation(); renderList(); };
+
+            right.appendChild(enabledLabel); right.appendChild(saveBtn); right.appendChild(cancelBtn);
+            card.appendChild(left); card.appendChild(right);
+        }
+
+        addBtn.addEventListener('click', () => {
+            const name = (addName.value||'').trim() || 'Timer';
+            const desc = (addDesc.value||'').trim();
+            const mins = Math.max(0, parseInt(addMin.value||0,10));
+            const secs = Math.max(0, parseInt(addSec.value||0,10));
+            const dur = mins*60 + secs;
+            const en = !!addEnabled.checked;
+            if (!dur) return alert('Please set duration');
+            activities.unshift({ id: Date.now().toString(), name, description: desc, duration: dur, enabled: en });
+            save(); renderList();
+            addName.value=''; addDesc.value=''; addMin.value='0'; addSec.value='0'; addEnabled.checked=true;
+        });
+
+        load();
+    </script>
+</body>
+</html>

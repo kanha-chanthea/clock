@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer</title>
+    <link rel="stylesheet" href="../static/style/stopwatch.css">
+
+</head>
+<body>
+      <nav class="navbar">
+        <div class="image">
+            <img src="{{ url_for('static', filename='image/logo.png') }}" alt="logo">
+        </div>
+        <div class="menu">
+            <!-- ==== CLOCK with dropdown ==== -->
+            <b>
+                <a href="{{ url_for('index') }}">Clock</a>
+                <div class="dropdown">
+                    <a href="{{ url_for('world_clock_page') }}">World clock</a>
+                    <a href="{{ url_for('calendar_page') }}">Calendar</a>
+                </div>
+            </b>
+
+            <b><a href="{{ url_for('alarm_page') }}">Alarm</a></b>
+            <b><a href="{{ url_for('timer_page') }}">Stopwatch</a></b>
+            <b><a href="{{ url_for('setting_page') }}">Timer</a></b>
+        </div>
+    </nav>
+  <!-- Removed Socket.IO dependency and implemented a local stopwatch so buttons work without a server -->
+  <style>
+ 
+  </style>
+
+  <h1>Stopwatch</h1>
+  <div id="display">00:00.00</div>
+
+  <div>
+    <button class="btn start" id="startBtn">Start</button>
+    <button class="btn stop"  id="stopBtn" disabled>Stop</button>
+    <button class="btn reset" id="resetBtn">Reset</button>
+    <button class="btn lap"   id="lapBtn" disabled>Lap</button>
+  </div>
+
+  <div id="laps"></div>
+
+<script>
+  const display = document.getElementById('display');
+  const startBtn = document.getElementById('startBtn');
+  const stopBtn  = document.getElementById('stopBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const lapBtn   = document.getElementById('lapBtn');
+  const lapsDiv  = document.getElementById('laps');
+
+  let running = false;
+  let startTime = 0; 
+  let elapsed = 0; 
+  let timerInterval = null;
+
+  function format(time) {
+    const mins = Math.floor(time / 60).toString().padStart(2,'0');
+    const secs = Math.floor(time % 60).toString().padStart(2,'0');
+    const ms   = Math.floor((time % 1)*100).toString().padStart(2,'0');
+    return `${mins}:${secs}.${ms}`;
+  }
+
+  function updateDisplay(){
+    display.textContent = format(elapsed);
+  }
+
+  function start(){
+    if(running) return;
+    running = true;
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
+    lapBtn.disabled = false;
+    startTime = Date.now() - elapsed*1000;
+    timerInterval = setInterval(()=>{
+      elapsed = (Date.now() - startTime)/1000;
+      updateDisplay();
+    }, 50);
+  }
+
+  function stop(){
+    if(!running) return;
+    running = false;
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    lapBtn.disabled = true;
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+
+  function reset(){
+    stop();
+    elapsed = 0;
+    updateDisplay();
+    lapsDiv.innerHTML = '';
+  }
+
+  function lap(){
+    const el = document.createElement('div');
+    el.className = 'lap-item';
+    const idx = lapsDiv.children.length + 1;
+    el.textContent = `Lap ${idx}: ${format(elapsed)}`;
+    // show newest lap at top
+    lapsDiv.prepend(el);
+  }
+
+  startBtn.addEventListener('click', start);
+  stopBtn.addEventListener('click', stop);
+  resetBtn.addEventListener('click', reset);
+  lapBtn.addEventListener('click', lap);
+
+  // initialize UI state
+  startBtn.disabled = false;
+  stopBtn.disabled = true;
+  lapBtn.disabled = true;
+  updateDisplay();
+</script>
+
+</body>
+</html>

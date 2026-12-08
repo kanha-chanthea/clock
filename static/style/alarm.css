@@ -1,0 +1,668 @@
+
+body {
+     font-family: Roboto, sans-serif;
+     margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+} 
+ .image img{
+    width: 72px;
+}
+
+.navbar{
+    background: #667eea ;
+    display: flex;
+    justify-content: space-between;
+    box-sizing: border-box;
+    padding: 12px 100px;
+    border-radius: 12px;
+}
+.navbar .menu{
+    box-sizing: border-box;
+    display: flex;
+    justify-content:space-around ;
+    padding-top: 24px;
+    width: 40%;
+}
+.navbar .menu a{
+    color: white;
+    text-decoration: none;
+    font-size: 24px;
+    padding: 8px 12px;
+}
+.navbar .menu a:hover{
+    background: #F26440;
+    padding: 8px 12px;
+    border-radius: 24px;
+} 
+
+.clock-container {
+    margin-top: 100px;
+    width: 48%;
+    justify-self: center;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+ #clock-canvas {
+    margin-bottom: 20px;
+}
+#time-display {
+    font-weight: bold;
+    color: #000;
+    margin-bottom: 20px;
+    font-size: 36px;
+}
+.controls {
+    gap: 10px;
+    margin-top: 12px;
+    margin-bottom: 20px;
+    display: flex;
+}
+select {
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 5px;
+}
+button {
+    font-size: 16px;
+    background-color: #007aff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    padding: 10px 20px;
+}
+button:hover {
+    background-color: orange;
+}
+#pygame-container {
+    display: none; 
+}
+.watch-display {
+    color: #000;
+    text-align: center;
+    padding: 20px;
+    font-weight: bold;
+    background-color: white;
+    width: 60%;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    font-size: 48px;
+}
+.all-card {
+    margin-top: 56px;
+    display: block;
+    justify-items: center;
+}
+.all-card .card{
+    background: linear-gradient(to right,#53365A,#9f63a7);
+    width: 64%;
+    padding: 12px 56px;
+    border-radius: 24px;
+}
+.all-card .card img{
+    width: 72px;
+    
+}
+#addMin{
+    display: block;
+}
+#stopAlarmBtn { 
+    background:#444;
+    color:#fff;
+    border-radius:8px;
+    padding:8px 12px;
+    border:none;
+    cursor:pointer;
+}
+#stopAlarmBtn:hover { 
+    background:#c62828 !important;
+    color:#fff !important; 
+}
+#stopAlarmBtn:active, #stopAlarmBtn:focus { 
+    outline:none;
+    box-shadow:0 0 0 3px rgba(198,40,40,0.12); 
+}
+body { 
+    padding: 20px; 
+}
+.schedule { 
+    max-width: 560px; 
+    margin: 0 auto; }
+.time { 
+    font-size: 28px;
+    font-weight: 700; 
+}
+.item { 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    margin: 16px 0;
+    margin-right: 16px; 
+    padding: 20px; 
+    border-radius: 12px; 
+    color: white; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12); 
+}
+.toggle { 
+    background: rgba(255,255,255,0.2); 
+    border: none; 
+    border-radius: 50%; 
+    width: 42px; 
+    height: 42px; 
+    color: white; 
+    font-size: 20px; 
+    cursor: pointer;
+    text-align: center;
+}
+    
+.task { 
+    font-size: 16px; 
+    opacity: 0.9; 
+}
+.toggle.off {
+     background: #f44336; 
+}
+.toggle.on { 
+    background: #4CAF50; 
+}
+button { 
+    background: #007AFF; 
+    color: white; 
+    border: none; 
+    padding: 10px 20px; 
+    border-radius: 8px; 
+    cursor: pointer; 
+    margin-top: 20px;
+}
+
+h1 {
+    color: #333;
+}
+input, button {
+    padding: 10px;
+    font-size: 16px;
+    
+}
+input{
+    margin: 10px;
+}
+input[type="time"], input[type="text"] {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    width: 48%;
+    margin-right: 132px;
+}
+input[type="file"]{
+    padding: 24px;
+}
+button{
+    font-size: 14px;
+}
+#message {
+    font-weight: bold;
+    color: green;
+
+}
+#status {
+    color: #333;
+    font-size: 14px;
+    margin-top: 10px;
+}
+.alarm-bottom {
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9em;
+    opacity: 0.9;
+}
+.alarm-task { 
+    font-weight: 600; 
+}
+
+.alarm-sound { 
+    font-style: italic; 
+}
+
+
+.btn {
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 12px;
+}
+.btn-play {
+    height: 44px;
+    border-radius: 50%;
+    background: #2196f3;
+    color: white;
+    padding: 0;
+    transition: background 0.2s;
+    width: 44px;
+}
+.btn-play.stop { 
+    background: #f44336; 
+}
+.btn-play.paused { 
+    background: #c62828; 
+}
+.btn-primary { 
+    background: #2196f3; 
+    color: white; 
+}
+.btn-ghost { 
+    background: transparent; 
+    color: #aaa; 
+    border: 1px solid #444; 
+}
+.act-card {
+    margin: 8px 0;
+    padding: 12px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #fff;
+    background: #1a1a1a;
+}
+.act-left { flex: 1; }
+        
+.act-name { 
+    font-weight: bold; }
+.act-sub { 
+    color: #aaa; 
+    font-size: 14px; 
+}
+.act-right { 
+    display: flex; 
+    gap: 8px; align-items: center; 
+    align-items: center; 
+}
+.icon { 
+    width: 20px; 
+    height: 20px; 
+}
+.timer-display { 
+    font-size: 18px; 
+    color: rgb(239, 63, 63); 
+    margin-top: 6px; 
+}
+.progress-container { 
+    height: 4px; 
+    background: #333; 
+    border-radius: 2px; 
+    overflow: hidden; 
+    margin-top: 8px; 
+}
+.progress-fill { 
+    height: 100%; 
+    background: #f24d41; 
+    width: 0%; 
+    transition: width 0.2s; 
+}
+.activities{
+    width: 51.4%;
+    justify-self: center;
+}
+.clock-calendar .world-clock a:hover, .calendar a:hover {
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.4);
+}
+        .menu { position: relative; display: flex; gap: 2rem; }
+        .menu > b { position: relative; }
+        .dropdown {
+            position: absolute;
+            top: 72%;
+            left: 50%;
+            transform: translateX(-50%);
+            background:rgb(1, 158, 202);
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-shadow: 0 4px 8px rgba(0,0,0,.15);
+            min-width: 156px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .2s, visibility .2s;
+            z-index: 10;
+        }
+        .menu > b:hover .dropdown {
+            opacity: 1;
+            visibility: visible;
+        }
+        .dropdown a {
+            display: block;
+            padding: 8px 12px;
+            color: #333;
+            text-decoration: none;
+            font-weight: normal;
+        }
+        .dropdown a:hover { background: #f5f5f5; }
+.time-until {
+    font-size: 12px;
+    color: #4CAF50;
+    margin-top: 4px;
+    font-weight: bold;
+}
+ .toggle-switch {position:relative;display:inline-block;width:54px;height:30px;margin:0 10px;}
+        .toggle-switch input {opacity:0;width:0;height:0;}
+        .slider {position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#ccc;border-radius:30px;transition:.3s;box-shadow:inset 0 1px 3px rgba(0,0,0,.2);}
+        .slider:before {position:absolute;content:"";height:24px;width:24px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.3s;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+        input:checked + .slider {background:orange;}
+        input:checked + .slider:before {transform:translateX(24px);}
+        .slider:hover {filter:brightness(1.05);}
+
+        .item {display:flex;justify-content:space-between;align-items:center;padding:14px;margin:10px 0;background:black;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.1);}
+        .time {font-weight:bold;font-size:1.2em;color:white;}
+        .task {margin-top:4px;color:orange;font-size:.95em;}
+
+        /* Bin icon styles */
+        .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .delete-btn:hover {
+            background: rgba(255, 0, 0, 0.1);
+            transform: scale(1.1);
+        }
+        
+        .delete-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .bin-icon {
+            width: 31px;
+            height: 31px;
+            fill: #ff4444;
+            transition: fill 0.2s ease;
+        }
+        
+        .delete-btn:hover .bin-icon {
+            fill: orange;
+        }
+
+        /* Plus icon styles */
+        .plus-btn {
+            background: orange;
+            border: none;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            box-shadow: 0 4px 12px rgba(255, 165, 0, 0.3);
+        }
+        
+        .plus-btn:hover {
+            background: #ff8c00;
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(255, 165, 0, 0.4);
+        }
+        
+        .plus-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .plus-icon {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        /* Alarm form styles */
+        .alarm-form {
+            display: none;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 1px solid #333;
+        }
+
+        .alarm-form.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Settings icon styles */
+        .settings-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 10px;
+        }
+        
+        .settings-btn:hover {
+            background: rgba(255, 165, 0, 0.1);
+            transform: scale(1.1);
+        }
+        
+        .settings-icon {
+            width: 26px;
+            height: 26px;
+            fill: orange;
+            transition: fill 0.2s ease;
+        }
+        
+        .settings-btn{
+            fill: #ff8c00;
+            margin-left: 100px;
+            margin-top: -14px;
+
+        }
+
+        .settings-panel {
+            display: none;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px ;
+            border: 1px solid #444;
+        }
+
+        .settings-panel.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .setting-group {
+            margin-bottom: 15px;
+        }
+
+        .setting-label {
+            color: white;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .option-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .option-btn {
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover {
+            background: #444;
+            border-color: orange;
+        }
+
+        .option-btn.active {
+            background: orange;
+            border-color: orange;
+            color: black;
+        }
+
+        /* Day selection styles */
+        .day-buttons {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .day-btn {
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+            padding: 6px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s ease;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .day-btn:hover {
+            background: #444;
+            border-color: orange;
+        }
+
+        .day-btn.active {
+            background: orange;
+            border-color: orange;
+            color: black;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .form-row label {
+            color: white;
+            min-width: 80px;
+        }
+
+        .form-row input[type="time"],
+        .form-row input[type="text"] {
+            padding: 8px 12px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #222;
+            color: white;
+            font-size: 14px;
+        }
+
+        .file-upload {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .file-upload input[type="file"] {
+            color: white;
+        }
+
+        .submit-btn {
+            background: orange;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: #ff8c00;
+        }
+
+        .sound-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            color: white;
+        }
+
+        .sound-selector select {
+            padding: 8px 12px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #222;
+            color: white;
+            min-width: 200px;
+        }
+
+        .refresh-btn {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .refresh-btn:hover {
+            background: orange;
+        }
+
+        .time-with-settings {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }A
+
+        .repeat-info {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        .duration-info {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }

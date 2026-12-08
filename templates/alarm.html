@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alarm</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style/alarm.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="image">
+            <img src="{{ url_for('static', filename='image/logo.png') }}" alt="image of logo">
+        </div>
+
+        <div class="menu">
+            <b>
+                <a href="{{ url_for('index') }}">Clock</a>
+                <div class="dropdown">
+                    <a href="{{ url_for('world_clock_page') }}">World clock</a>
+                    <a href="{{ url_for('calendar_page') }}">Calendar</a>
+                </div>
+            </b>
+
+            <b><a href="{{ url_for('alarm_page') }}">Alarm</a></b>
+            <b><a href="{{ url_for('timer_page') }}">Stopwatch</a></b>
+            <b><a href="{{ url_for('setting_page') }}">Timer</a></b>
+        </div>
+    </nav>
+
+    <div class="clock-container">
+        <h1>Set Your Alarm</h1>
+        <div class="schedule">
+            <div id="items"></div>
+
+            <button class="plus-btn" onclick="toggleAlarmForm()" title="Add New Alarm">
+                <svg class="plus-icon" viewBox="0 0 24 24">
+                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                </svg>
+            </button>
+
+            <div id="alarmForm" class="alarm-form">
+                <form id="addAlarmForm" onsubmit="return addAlarm(event)" enctype="multipart/form-data">
+                    <div class="form-row">
+                        <label>Time:</label>
+                        <div class="time-with-settings">
+                            <input type="time" id="newTime" required>
+                            <button type="button" class="settings-btn" onclick="toggleSettings()" title="Alarm Settings">
+                                <svg class="settings-icon" viewBox="0 0 24 24">
+                                    <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.82,11.69,4.82,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <label>Task:</label>
+                        <input type="text" id="newTask" placeholder="Task">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="file-upload">
+                            <input type="file" id="newSoundFile" accept="audio/*">
+                        </div>
+                    </div>
+
+                    <div id="settingsPanel" class="settings-panel">
+                        <div class="setting-group">
+                            <div class="setting-label">Ring Duration</div>
+                            <div class="option-buttons" id="duration-buttons">
+                                <button type="button" class="option-btn active" data-value="30" onclick="setAlarmSetting('duration', 30)">30s</button>
+                                <button type="button" class="option-btn" data-value="60" onclick="setAlarmSetting('duration', 60)">1m</button>
+                                <button type="button" class="option-btn" data-value="120" onclick="setAlarmSetting('duration', 120)">2m</button>
+                                <button type="button" class="option-btn" data-value="300" onclick="setAlarmSetting('duration', 300)">5m</button>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-group">
+                            <div class="setting-label">Repeat Days</div>
+                            <div class="day-buttons" id="day-buttons">
+                                <button type="button" class="day-btn active" data-day="Mon" onclick="toggleDay('Mon')">Mon</button>
+                                <button type="button" class="day-btn active" data-day="Tue" onclick="toggleDay('Tue')">Tue</button>
+                                <button type="button" class="day-btn active" data-day="Wed" onclick="toggleDay('Wed')">Wed</button>
+                                <button type="button" class="day-btn active" data-day="Thu" onclick="toggleDay('Thu')">Thu</button>
+                                <button type="button" class="day-btn active" data-day="Fri" onclick="toggleDay('Fri')">Fri</button>
+                                <button type="button" class="day-btn active" data-day="Sat" onclick="toggleDay('Sat')">Sat</button>
+                                <button type="button" class="day-btn active" data-day="Sun" onclick="toggleDay('Sun')">Sun</button>
+                                <button type="button" class="option-btn" style="margin-left:10px;" onclick="selectAllDays()">All</button>
+                                <button type="button" class="option-btn" onclick="clearAllDays()">None</button>
+                            </div>
+                            <div class="repeat-info" id="repeat-display">Every day</div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Add Alarm</button>
+                </form>
+
+                <div class="sound-selector">
+                    <select id="soundList">
+                        <option value="">Default</option>
+                    </select>
+                    <button class="refresh-btn" onclick="refreshSounds()" type="button">Refresh</button>
+                </div>
+            </div>
+
+            <p id="status" style="color:red;"></p>
+        </div>
+
+        <script>
+            let schedule = {}, lastAddedKey = null, lastTriggeredMin = null;
+            let ringTimeout = null;
+            let currentAudio = null;
+            let isFormVisible = false;
+            let isSettingsVisible = false;
+
+            let newAlarmSettings = {
+                duration: 30,     
+                days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']  
+            };
+
+            function toggleAlarmForm() {
+                const form = document.getElementById('alarmForm');
+                isFormVisible = !isFormVisible;
+                if (isFormVisible) {
+                    form.classList.add('show');
+                } else {
+                    form.classList.remove('show');
+                    hideSettings();
+                }
+            }
+
+            function toggleSettings() {
+                const panel = document.getElementById('settingsPanel');
+                isSettingsVisible = !isSettingsVisible;
+                if (isSettingsVisible) {
+                    panel.classList.add('show');
+                } else {
+                    panel.classList.remove('show');
+                }
+            }
+
+            function hideSettings() {
+                const panel = document.getElementById('settingsPanel');
+                panel.classList.remove('show');
+                isSettingsVisible = false;
+            }
+
+            function setAlarmSetting(type, value) {
+                newAlarmSettings[type] = value;
+                
+                const container = document.getElementById(type + '-buttons');
+                const buttons = container.querySelectorAll('.option-btn');
+                buttons.forEach(btn => {
+                    if (parseInt(btn.dataset.value) === value) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+
+            function toggleDay(day) {
+                const index = newAlarmSettings.days.indexOf(day);
+                const button = document.querySelector(`.day-btn[data-day="${day}"]`);
+                
+                if (index === -1) {
+                    newAlarmSettings.days.push(day);
+                    button.classList.add('active');
+                } else {
+                    newAlarmSettings.days.splice(index, 1);
+                    button.classList.remove('active');
+                }
+                
+                updateRepeatDisplay();
+            }
+
+            function selectAllDays() {
+                newAlarmSettings.days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                document.querySelectorAll('.day-btn').forEach(btn => {
+                    btn.classList.add('active');
+                });
+                updateRepeatDisplay();
+            }
+
+            function clearAllDays() {
+                newAlarmSettings.days = [];
+                document.querySelectorAll('.day-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                updateRepeatDisplay();
+            }
+
+            function updateRepeatDisplay() {
+                const display = document.getElementById('repeat-display');
+                const days = newAlarmSettings.days;
+                
+                if (days.length === 0) {
+                    display.textContent = 'Never (no days selected)';
+                } else if (days.length === 7) {
+                    display.textContent = 'Every day';
+                } else if (days.length === 5 && 
+                           days.includes('Mon') && days.includes('Tue') && days.includes('Wed') && 
+                           days.includes('Thu') && days.includes('Fri') && !days.includes('Sat') && !days.includes('Sun')) {
+                    display.textContent = 'Weekdays only';
+                } else if (days.length === 2 && 
+                           days.includes('Sat') && days.includes('Sun')) {
+                    display.textContent = 'Weekends only';
+                } else {
+                    display.textContent = days.join(', ');
+                }
+            }
+
+            (function unlockOnLoad() {
+                const silent = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAA');
+                silent.play().catch(() => {});
+            })();
+
+            async function loadSchedule() {
+                try {
+                    const r = await fetch('/schedule');
+                    schedule = await r.json();
+                    renderItems();
+                    document.getElementById('status').textContent = '';
+                } catch (e) {
+                    document.getElementById('status').textContent = 'Load error: '+e.message;
+                    console.error('Load schedule error:', e);
+                }
+            }
+
+            async function refreshSounds() {
+                try {
+                    const r = await fetch('/sounds');
+                    const d = await r.json();
+                    const s = document.getElementById('soundList');
+                    s.innerHTML = '<option value="">Default</option>';
+                    (d.sounds||[]).forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.name;s.appendChild(o);});
+                } catch (e) { console.warn('Refresh sounds error:', e); }
+            }
+
+function renderItems() {
+    const c = document.getElementById('items'); 
+    c.innerHTML='';
+    const ks = Object.keys(schedule);
+    
+    const sortedKeys = [...ks];
+    sortedKeys.sort((a, b) => {
+        if (a === lastAddedKey) return -1;
+        if (b === lastAddedKey) return 1;
+        return 0;
+    });
+    
+    sortedKeys.forEach(k=>createItem(c,k,schedule[k]));
+}
+
+        function createItem(p,k,d) {
+    const div = document.createElement('div'); 
+    div.className='item'; 
+    div.id='alarm-'+k.replace(/[:\s]/g,'');
+    
+    const timeUntil = calculateTimeUntil(k, d.days);
+    
+    div.innerHTML = `
+        <div>
+            <div class="time">${d.time}</div>
+            <div class="task">${d.task}</div>
+            <div class="time-until">${timeUntil}</div>
+            <div class="repeat-info">${getDaysDisplay(d.days)}</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+            <label class="toggle-switch">
+                <input type="checkbox" ${d.enabled?'checked':''} onchange="toggleAlarm('${k}')">
+                <span class="slider"></span>
+            </label>
+            <button class="delete-btn" onclick="deleteAlarm('${k}')" title="Delete Alarm">
+                <svg class="bin-icon" viewBox="0 0 24 24">
+                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                </svg>
+            </button>
+        </div>`;
+    p.appendChild(div);
+}
+
+function calculateTimeUntil(alarmTime, days) {
+    if (!alarmTime) return '';
+    
+    const now = new Date();
+    const [alarmHours, alarmMinutes] = alarmTime.split(':').map(Number);
+    
+    let alarmDate = new Date();
+    alarmDate.setHours(alarmHours, alarmMinutes, 0, 0);
+    
+    const today = now.toLocaleDateString('en-US', { weekday: 'short' });
+    let alarmDays = [];
+    
+    if (days) {
+        if (typeof days === 'string') {
+            alarmDays = days.split(',').map(day => day.trim());
+        } else if (Array.isArray(days)) {
+            alarmDays = days;
+        }
+    }
+    
+    if (alarmDays.length === 0 || alarmDays.includes(today)) {
+        if (alarmDate <= now) {
+            alarmDate.setDate(alarmDate.getDate() + 1);
+            
+            if (alarmDays.length > 0) {
+                const tomorrow = new Date(now);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                const tomorrowDay = tomorrow.toLocaleDateString('en-US', { weekday: 'short' });
+                
+                if (!alarmDays.includes(tomorrowDay)) {
+                    alarmDate = findNextAlarmDay(now, alarmTime, alarmDays);
+                }
+            }
+        }
+    } else {
+        alarmDate = findNextAlarmDay(now, alarmTime, alarmDays);
+    }
+    
+    const diffMs = alarmDate - now;
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+    
+    if (diffHours > 0) {
+        return `Ring in ${diffHours}h ${diffMinutes}m`;
+    } else if (diffMinutes > 0) {
+        return `Ring in ${diffMinutes}m`;
+    } else {
+        return 'Ring now!';
+    }
+}
+
+function findNextAlarmDay(now, alarmTime, alarmDays) {
+    const [alarmHours, alarmMinutes] = alarmTime.split(':').map(Number);
+    const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    let currentDayIndex = daysOfWeek.indexOf(now.toLocaleDateString('en-US', { weekday: 'short' }));
+    
+    for (let i = 1; i <= 7; i++) {
+        const nextDayIndex = (currentDayIndex + i) % 7;
+        const nextDay = daysOfWeek[nextDayIndex];
+        
+        if (alarmDays.includes(nextDay)) {
+            const nextAlarmDate = new Date(now);
+            nextAlarmDate.setDate(now.getDate() + i);
+            nextAlarmDate.setHours(alarmHours, alarmMinutes, 0, 0);
+            return nextAlarmDate;
+        }
+    }
+    
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(alarmHours, alarmMinutes, 0, 0);
+    return tomorrow;
+}
+
+function updateAllTimeUntil() {
+    const items = document.getElementById('items');
+    const alarmItems = items.querySelectorAll('.item');
+    
+    alarmItems.forEach(item => {
+        const timeElement = item.querySelector('.time');
+        const timeUntilElement = item.querySelector('.time-until');
+        const repeatElement = item.querySelector('.repeat-info');
+        
+        if (timeElement && timeUntilElement) {
+            const alarmTime = timeElement.textContent;
+            const daysText = repeatElement.textContent;
+            
+            let daysArray = [];
+            if (daysText !== 'Never' && daysText !== 'Every day') {
+                if (daysText === 'Weekdays') {
+                    daysArray = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+                } else if (daysText === 'Weekends') {
+                    daysArray = ['Sat', 'Sun'];
+                } else {
+                    daysArray = daysText.split(', ').map(day => day.trim());
+                }
+            } else if (daysText === 'Every day') {
+                daysArray = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            }
+            
+            const timeUntil = calculateTimeUntil(alarmTime, daysArray);
+            timeUntilElement.textContent = timeUntil;
+        }
+    });
+}
+
+            function getDurationDisplay(duration) {
+                if (duration <= 60) {
+                    return `${duration}s`;
+                } else {
+                    const minutes = Math.round(duration / 60);
+                    return `${minutes}m`;
+                }
+            }
+
+            function getDaysDisplay(days) {
+                if (!days || days.length === 0) return 'Never';
+                if (days === 'Everyday' || days === 'Every day') return 'Every day';
+                if (typeof days === 'string') {
+                    const dayArray = days.split(',').map(d => d.trim());
+                    if (dayArray.length === 7) return 'Every day';
+                    if (dayArray.length === 5 && 
+                        dayArray.includes('Mon') && dayArray.includes('Tue') && dayArray.includes('Wed') && 
+                        dayArray.includes('Thu') && dayArray.includes('Fri') && !dayArray.includes('Sat') && !dayArray.includes('Sun')) {
+                        return 'Weekdays';
+                    }
+                    if (dayArray.length === 2 && 
+                        dayArray.includes('Sat') && dayArray.includes('Sun')) {
+                        return 'Weekends';
+                    }
+                    return days;
+                }
+                if (days.length === 7) return 'Every day';
+                if (days.length === 5 && 
+                    days.includes('Mon') && days.includes('Tue') && days.includes('Wed') && 
+                    days.includes('Thu') && days.includes('Fri') && !days.includes('Sat') && !days.includes('Sun')) {
+                    return 'Weekdays';
+                }
+                if (days.length === 2 && 
+                    days.includes('Sat') && days.includes('Sun')) {
+                    return 'Weekends';
+                }
+                return Array.isArray(days) ? days.join(', ') : days;
+            }
+
+            function toggleAlarm(k){
+                schedule[k].enabled = !schedule[k].enabled;
+                renderItems();
+                saveSchedule();
+                if (!schedule[k].enabled) stopAlarm();
+            }
+
+            async function saveSchedule(){
+                try{ 
+                    await fetch('/schedule',{
+                        method:'POST',
+                        headers:{'Content-Type':'application/json'},
+                        body:JSON.stringify(schedule)
+                    }); 
+                }
+                catch(e){ 
+                    document.getElementById('status').textContent='Save error: '+e.message; 
+                    console.error('Save schedule error:', e);
+                }
+            }
+
+            async function addAlarm(e){
+                e.preventDefault();
+                const time = document.getElementById('newTime').value;
+                if (!time) return void (document.getElementById('status').textContent='Choose time');
+                const task = document.getElementById('newTask').value||'Alarm';
+                let sound = document.getElementById('soundList').value||null;
+                const file = document.getElementById('newSoundFile');
+
+                const daysString = newAlarmSettings.days.length > 0 ? newAlarmSettings.days.join(', ') : '';
+
+                if (file.files.length){
+                    const fd = new FormData(); 
+                    fd.append('file',file.files[0]);
+                    try{
+                        const up = await fetch('/upload_sound',{method:'POST',body:fd});
+                        const res = await up.json();
+                        if (res.status!=='ok') throw new Error(res.message||'Upload failed');
+                        sound = res.filename; 
+                        refreshSounds();
+                    }catch(err){ 
+                        document.getElementById('status').textContent='Upload error: '+err.message; 
+                        console.error('Upload error:', err);
+                        return false; 
+                    }
+                }
+
+                try{
+                    const body = {
+                        time, 
+                        task, 
+                        enabled: true,
+                        duration: newAlarmSettings.duration,
+                        days: daysString
+                    };
+                    if (sound) body.sound = sound;
+                    
+                    console.log('Sending alarm data:', body);
+                    
+                    const resp = await fetch('/add_alarm',{
+                        method:'POST',
+                        headers:{'Content-Type':'application/json'},
+                        body:JSON.stringify(body)
+                    });
+                    
+                    if (!resp.ok) {
+                        throw new Error(`Server returned ${resp.status}: ${resp.statusText}`);
+                    }
+                    
+                    const data = await resp.json();
+                    console.log('Server response:', data);
+                    
+                    if (data.status!=='added') throw new Error(data.message||'Error adding alarm');
+                    
+                    document.getElementById('status').textContent='Alarm added!';
+                    document.getElementById('addAlarmForm').reset();
+                    // Hide form after successful addition
+                    toggleAlarmForm();
+                    // Reset settings to defaults
+                    resetSettings();
+                    // Reload the schedule
+                    loadSchedule();
+                }catch(err){ 
+                    document.getElementById('status').textContent='Add error: '+err.message; 
+                    console.error('Add alarm error:', err);
+                }
+                return false;
+            }
+
+            // Reset settings to default values
+            function resetSettings() {
+                newAlarmSettings = {
+                    duration: 30,
+                    days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+                };
+                // Reset button states
+                setAlarmSetting('duration', 30);
+                selectAllDays(); // Reset to all days
+            }
+
+            async function deleteAlarm(k){
+                try{
+                    const r = await fetch('/delete_alarm',{
+                        method:'POST',
+                        headers:{'Content-Type':'application/json'},
+                        body:JSON.stringify({time_key:k})
+                    });
+                    const d = await r.json();
+                    if (d.status==='deleted'){
+                        document.getElementById('status').textContent='Deleted';
+                        loadSchedule();
+                    }
+                }catch(e){ 
+                    document.getElementById('status').textContent='Delete error: '+e.message; 
+                    console.error('Delete error:', e);
+                }
+            }
+
+            // PLAY ALARM with day checking
+            function playAlarm(task, soundFile, durationSec = 30, days = ''){
+                // Check if alarm should run today
+                const today = new Date().toLocaleDateString('en-US', { weekday: 'short' });
+                let alarmDays = [];
+                
+                if (days) {
+                    if (typeof days === 'string') {
+                        alarmDays = days.split(',').map(day => day.trim());
+                    } else if (Array.isArray(days)) {
+                        alarmDays = days;
+                    }
+                }
+                
+                if (alarmDays.length > 0 && !alarmDays.includes(today)) {
+                    console.log('Alarm skipped - not scheduled for today:', today, 'Available days:', alarmDays);
+                    return;
+                }
+
+                stopAlarm();  // Stop any previous alarm
+
+                let src = '/static/alarm.mp3';
+                if (soundFile) src = `/static/uploads/${soundFile}`;
+
+                const a = new Audio(src + '?t=' + Date.now());
+                a.volume = 1.0;
+                a.loop = false;
+                a.play().catch(err=>console.warn('Play error:',err));
+
+                currentAudio = a;
+                showRingBanner(task);
+
+                const ms = (durationSec > 0 ? durationSec : 30) * 1000;
+                ringTimeout = setTimeout(stopAlarm, ms);
+            }
+
+            // STOP ALARM
+            function stopAlarm(){
+                if (ringTimeout){ 
+                    clearTimeout(ringTimeout); 
+                    ringTimeout=null; 
+                }
+                if (currentAudio){
+                    currentAudio.pause();
+                    currentAudio.src = '';
+                    currentAudio = null;
+                }
+                const b = document.getElementById('ringBanner');
+                if (b) b.style.display='none';
+            }
+
+            function showRingBanner(t){
+                const b = document.getElementById('ringBanner');
+                b.querySelector('.task').textContent = t;
+                b.style.display='block';
+            }
+
+            // Poll once per minute for alarms
+            setInterval(()=>{
+                const n = new Date();
+                const cur = `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+                const today = n.toLocaleDateString('en-US', { weekday: 'short' });
+                
+                if (cur===lastTriggeredMin) return;
+                
+                Object.entries(schedule).forEach(([k,d])=>{
+                    if (d.enabled && k===cur){
+                        // Check if alarm should run today
+                        let alarmDays = [];
+                        if (d.days) {
+                            if (typeof d.days === 'string') {
+                                alarmDays = d.days.split(',').map(day => day.trim());
+                            } else if (Array.isArray(d.days)) {
+                                alarmDays = d.days;
+                            }
+                        }
+                        
+                        if (alarmDays.length === 0 || alarmDays.includes(today)) {
+                            lastTriggeredMin = cur;
+                            playAlarm(
+                                d.task||'Alarm', 
+                                d.sound, 
+                                d.duration || 30,
+                                alarmDays
+                            );
+                        }
+                    }
+                });
+            },1000);
+
+            // SSE fallback
+            if (window.EventSource){
+                const es = new EventSource("{{ url_for('stream') }}");
+                es.onmessage = e=>{
+                    try{ 
+                        const p=JSON.parse(e.data); 
+                        const alarmDays = p.days ? (typeof p.days === 'string' ? p.days.split(',').map(day => day.trim()) : p.days) : [];
+                        playAlarm(
+                            p.task||'Alarm',
+                            p.sound,
+                            p.duration || 30,
+                            alarmDays
+                        ); 
+                    }
+                    catch{ playAlarm('Alarm'); }
+                };
+            }
+
+            // Initialize
+            loadSchedule(); 
+            refreshSounds(); 
+            setInterval(loadSchedule,30000);
+            // Initialize days display
+            updateRepeatDisplay();
+        </script>
+
+        <!-- Ring Banner -->
+        <div id="ringBanner" style="display:none;position:fixed;right:20px;bottom:20px;z-index:9999;background:#fff;border-radius:12px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.15);font-family:sans-serif;">
+            <div><strong>Alarm</strong>: <span class="task"></span></div>
+            <div style="margin-top:12px;display:flex;gap:10px;">
+                <button onclick="playAlarm(document.querySelector('#ringBanner .task').textContent)">Play Again</button>
+                <button onclick="stopAlarm()" style="background:#f44336;color:white;">Stop</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

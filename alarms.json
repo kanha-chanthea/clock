@@ -1,0 +1,38 @@
+{
+  "10:50": {
+    "time": "10:50 am",
+    "task": "Enjoy eating",
+    "days": "Mon, Tue, Wed, Thu, Fri, Sat, Sun",
+    "enabled": true,
+    "duration": 1800
+  },
+  "12:25": {
+    "time": "12:25 pm",
+    "task": "Project time",
+    "days": "Mon, Tue, Wed, Thu, Fri, Sat, Sun",
+    "enabled": true,
+    "sound": "School Bell Sound Effect (original) - SoundEffectsFactory (youtube).mp3",
+    "duration": 1800
+  },
+  "13:23": {
+    "time": "01:23 pm",
+    "task": "Enjoy eating",
+    "days": "Mon, Tue, Wed, Thu, Fri, Sat, Sun",
+    "enabled": true,
+    "duration": 1800
+  },
+  "14:01": {
+    "time": "02:01 pm",
+    "task": "Alarm",
+    "days": "Mon, Tue, Wed, Thu, Fri, Sun",
+    "enabled": true,
+    "duration": 1800
+  },
+  "14:04": {
+    "time": "02:04 pm",
+    "task": "Project time",
+    "days": "Mon, Tue, Wed, Thu, Fri, Sat, Sun",
+    "enabled": true,
+    "duration": 1800
+  }
+}

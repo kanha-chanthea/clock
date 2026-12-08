@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style/world-clock.css') }}" />
+  <title>World Clock </title>
+</head>
+<body>
+
+<div class="card">
+  <div class="arrow-back">
+   <a href="{{url_for('index')}}"> <span class="material-symbols-outlined">
+    arrow_back
+  </span></a>
+  </div>
+  
+  <div class="flag" id="flag">Flag</div>
+  <div class="country" id="country">Select a country</div>
+  <div class="tz" id="tz"></div>
+
+  <div class="time" id="time">
+    <span id="timeValue">--:--:--</span>
+    <span class="ampm" id="ampm">AM</span>
+  </div>
+
+  <button class="add-btn" id="addBtn">Add to Screen</button>
+
+  <div class="controls">
+    <button id="prevCountry">Previous</button>
+    <select id="countrySelect" class="country-select"></select>
+    <button id="nextCountry">Next</button>
+  </div>
+</div>
+
+<div class="clocks-grid" id="clocksContainer"></div>
+
+<script>
+  const COUNTRIES = [
+    { name: "United States", tz: "America/New_York", flag: "US" },
+    { name: "Canada", tz: "America/Toronto", flag: "CA" },
+    { name: "United Kingdom", tz: "Europe/London", flag: "GB" },
+    { name: "France", tz: "Europe/Paris", flag: "FR" },
+    { name: "Germany", tz: "Europe/Berlin", flag: "DE" },
+    { name: "Russia", tz: "Europe/Moscow", flag: "RU" },
+    { name: "UAE", tz: "Asia/Dubai", flag: "AE" },
+    { name: "India", tz: "Asia/Kolkata", flag: "IN" },
+    { name: "China", tz: "Asia/Shanghai", flag: "CN" },
+    { name: "Japan", tz: "Asia/Tokyo", flag: "JP" },
+    { name: "South Korea", tz: "Asia/Seoul", flag: "KR" },
+    { name: "Australia", tz: "Australia/Sydney", flag: "AU" },
+    { name: "Brazil", tz: "America/Sao_Paulo", flag: "BR" },
+    { name: "South Africa", tz: "Africa/Johannesburg", flag: "ZA" },
+    { name: "Nigeria", tz: "Africa/Lagos", flag: "NG" },
+    { name: "Egypt", tz: "Africa/Cairo", flag: "EG" },
+    { name: "Mexico", tz: "America/Mexico_City", flag: "MX" },
+    { name: "Argentina", tz: "America/Argentina/Buenos_Aires", flag: "AR" },
+    { name: "Indonesia", tz: "Asia/Jakarta", flag: "ID" },
+    { name: "Turkey", tz: "Europe/Istanbul", flag: "TR" },
+    { name: "Cambodia", tz: "Asia/Phnom_Penh", flag: "KH" },
+    { name: "Vietnam", tz: "Asia/Ho_Chi_Minh", flag: "VN" },
+    { name: "Laos", tz: "Asia/Vientiane", flag: "LA" },
+    { name: "Philippines", tz: "Asia/Manila", flag: "PH" },
+    { name: "New Zealand", tz: "Pacific/Auckland", flag: "NZ" },
+    { name: "Myanmar", tz: "Asia/Yangon", flag: "MM" }
+  ];
+
+  let currentIdx = 0;
+  let addedClocks = [];
+  const STORAGE_KEY = 'world-clock-clocks';
+
+  function saveClocks() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(addedClocks));
+  }
+
+  function loadClocks() {
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (data) {
+      addedClocks = JSON.parse(data).map(clk => ({
+        ...clk,
+        id: clk.id || Date.now() + Math.random()
+      }));
+    }
+  }
+
+  const el = {
+    flag: document.getElementById('flag'),
+    country: document.getElementById('country'),
+    tz: document.getElementById('tz'),
+    timeValue: document.getElementById('timeValue'),
+    ampm: document.getElementById('ampm'),
+    addBtn: document.getElementById('addBtn'),
+    prev: document.getElementById('prevCountry'),
+    next: document.getElementById('nextCountry'),
+    select: document.getElementById('countrySelect'),
+    container: document.getElementById('clocksContainer')
+  };
+
+  // 12-HOUR FORMAT WITH AM/PM
+  function formatTime12(date, zone) {
+    const options = {
+      hour: 'numeric',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+      timeZone: zone
+    };
+    const formatted = new Intl.DateTimeFormat('en-US', options).format(date);
+    const [time, period] = formatted.split(' ');
+    return { time, period };
+  }
+
+  function renderMain() {
+    const c = COUNTRIES[currentIdx];
+    el.flag.textContent = c.flag;
+    el.country.textContent = c.name;
+    el.tz.textContent = c.tz;
+
+    el.select.innerHTML = '';
+    COUNTRIES.forEach((cn, i) => {
+      const opt = document.createElement('option');
+      opt.value = i; opt.textContent = cn.name;
+      if (i === currentIdx) opt.selected = true;
+      el.select.appendChild(opt);
+    });
+
+    const exists = addedClocks.some(clk => clk.country === c.name);
+    el.addBtn.textContent = exists ? "Already Added" : "Add to Screen";
+    el.addBtn.disabled = exists;
+  }
+
+  function updateMainTime() {
+    const c = COUNTRIES[currentIdx];
+    const { time, period } = formatTime12(new Date(), c.tz);
+    el.timeValue.textContent = time;
+    el.ampm.textContent = period;
+  }
+
+  el.addBtn.onclick = () => {
+    const c = COUNTRIES[currentIdx];
+    const id = Date.now() + Math.random();
+    addedClocks.push({ id, ...c, enabled: true });
+    saveClocks();
+    renderAddedClocks();
+    renderMain();
+  };
+
+  function renderAddedClocks() {
+    el.container.innerHTML = '';
+    addedClocks.forEach(clk => {
+      const div = document.createElement('div');
+      div.className = `mini-clock ${clk.enabled ? '' : 'off'}`;
+      div.innerHTML = `
+        <div class="mini-flag">${clk.flag}</div>
+        <div class="mini-country">${clk.name}</div>
+        <div class="mini-time">
+          <span id="time-${clk.id}">--:--:--</span>
+          <span class="ampm" id="ampm-${clk.id}">AM</span>
+        </div>
+        <div class="btn-group">
+          <button class="toggle-btn ${clk.enabled ? 'on' : ''}" data-id="${clk.id}">
+            ${clk.enabled ? 'ON' : 'OFF'}
+          </button>
+          <button class="delete-btn" data-id="${clk.id}">Delete</button>
+        </div>
+      `;
+      el.container.appendChild(div);
+    });
+
+    document.querySelectorAll('.toggle-btn').forEach(btn => {
+      btn.onclick = () => {
+        const id = +btn.dataset.id;
+        const clk = addedClocks.find(x => x.id === id);
+        if (clk) {
+          clk.enabled = !clk.enabled;
+          saveClocks();
+          renderAddedClocks();
+        }
+      };
+    });
+
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.onclick = () => {
+        const id = +btn.dataset.id;
+        addedClocks = addedClocks.filter(x => x.id !== id);
+        saveClocks();
+        renderAddedClocks();
+        renderMain();
+      };
+    });
+  }
+
+  function updateAllTimes() {
+    updateMainTime();
+    addedClocks.forEach(clk => {
+      if (clk.enabled) {
+        const { time, period } = formatTime12(new Date(), clk.tz);
+        const timeEl = document.getElementById(`time-${clk.id}`);
+        const ampmEl = document.getElementById(`ampm-${clk.id}`);
+        if (timeEl) timeEl.textContent = time;
+        if (ampmEl) ampmEl.textContent = period;
+      }
+    });
+  }
+  setInterval(updateAllTimes, 1000);
+
+  el.prev.onclick = () => {
+    currentIdx = (currentIdx - 1 + COUNTRIES.length) % COUNTRIES.length;
+    renderMain();
+  };
+  el.next.onclick = () => {
+    currentIdx = (currentIdx + 1) % COUNTRIES.length;
+    renderMain();
+  };
+  el.select.onchange = (e) => {
+    currentIdx = +e.target.value;
+    renderMain();
+  };
+
+  // INIT
+  loadClocks();
+  renderMain();
+  renderAddedClocks();
+</script>
+
+</body>
+</html>
